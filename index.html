@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minas Distribuidora - Sistema de Gestão de Clientes</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0057CC;
+            --secondary-color: #EEF3F8;
+            --white: #FFFFFF;
+            --bg-body: #F4F7FA;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            --header-height: 70px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Layout Structure */
+        .wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Sidebar */
+        aside.sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        aside.sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .logo-icon {
+            min-width: 35px;
+            height: 35px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            transition: opacity 0.2s;
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            margin-bottom: 4px;
+        }
+
+        .menu-item i {
+            min-width: 25px;
+            font-size: 1.1rem;
+            margin-right: 15px;
+        }
+
+        .menu-item span {
+            font-size: 0.95rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .menu-item:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+        }
+
+        .menu-item.active {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .sidebar.collapsed .menu-item span {
+            display: none;
+        }
+
+        /* Main Content */
+        main.content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        main.content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        /* Header */
+        header.top-header {
+            height: var(--header-height);
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .toggle-sidebar {
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .real-time-clock {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 20px;
+            border-left: 1px solid var(--secondary-color);
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-role {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-weight: bold;
+            border: 2px solid var(--white);
+            box-shadow: 0 0 0 1px var(--secondary-color);
+        }
+
+        /* View Container */
+        .view-container {
+            padding: 30px;
+            flex: 1;
+        }
+
+        /* Forms & Components */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .form-group label span {
+            color: var(--danger);
+        }
+
+        .form-control {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 87, 204, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 25px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: var(--secondary-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background: var(--primary-color); color: white; }
+        .btn-primary:hover { background: #0046a3; }
+        .btn-secondary { background: var(--secondary-color); color: var(--text-main); }
+        .btn-secondary:hover { background: #e0e6ed; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #c82333; }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            background: var(--secondary-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 15px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--secondary-color);
+        }
+
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: #e6ffed; color: #28a745; }
+        .badge-warning { background: #fff9db; color: #f59f00; }
+        .badge-danger { background: #fff5f5; color: #fa5252; }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: var(--white);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 5px solid var(--primary-color);
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        .toast.warning { border-left-color: var(--warning); }
+
+        .btn-action {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px;
+            transition: var(--transition);
+        }
+
+        .btn-action:hover { transform: scale(1.2); }
+        .btn-action.btn-del { color: var(--danger); }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .icon-blue { background: #e0eeff; color: #0057CC; }
+        .icon-green { background: #e6ffed; color: #28a745; }
+        .icon-yellow { background: #fff9db; color: #f59f00; }
+        .icon-red { background: #fff5f5; color: #fa5252; }
+
+        /* Responsive */
+        /* Desktop Optimizations */
+        @media (min-width: 1200px) {
+            .form-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            aside.sidebar {
+                left: -260px;
+            }
+            aside.sidebar.mobile-open {
+                left: 0;
+            }
+            main.content {
+                margin-left: 0 !important;
+            }
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .header-right .user-info {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">M</div>
+                    <span class="logo-text">Minas Distribuidora</span>
+                </div>
+            </div>
+            <nav class="sidebar-menu">
+                <a class="menu-item active" data-view="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="menu-item" data-view="cadastro-selecao">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Cadastrar Cliente</span>
+                </a>
+                <a class="menu-item" data-view="checklist">
+                    <i class="fas fa-tasks"></i>
+                    <span>Checklist Documental</span>
+                </a>
+                <a class="menu-item" data-view="analise">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Análise de Crédito</span>
+                </a>
+                <a class="menu-item" data-view="historico">
+                    <i class="fas fa-history"></i>
+                    <span>Histórico Comercial</span>
+                </a>
+                <a class="menu-item" data-view="relatorios">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Relatórios</span>
+                </a>
+                <a class="menu-item" data-view="config">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content" id="content">
+            <header class="top-header">
+                <div class="header-left">
+                    <div class="toggle-sidebar" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <h2 id="viewTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="real-time-clock" id="clock">12:00:00</div>
+                    <div class="header-actions">
+                        <button class="header-btn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <button class="header-btn">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <span class="user-name">Admin Minas</span>
+                            <span class="user-role">Gestor de Crédito</span>
+                        </div>
+                        <div class="user-avatar">AM</div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view-section active">
+                    <!-- Quick Action Button -->
+                    <div style="background: var(--white); padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--primary-color);">
+                        <div>
+                            <h2 style="font-size: 1.2rem; color: var(--primary-color);">Bem-vindo ao Sistema Minas Distribuidora</h2>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">O que você deseja fazer hoje?</p>
+                        </div>
+                        <button class="btn btn-primary" style="padding: 15px 30px; font-size: 1rem; box-shadow: 0 4px 15px rgba(0, 87, 204, 0.3);" onclick="switchView('cadastro-selecao', 'Iniciar Novo Cadastro')">
+                            <i class="fas fa-plus-circle"></i> CRIAR NOVA FICHA CADASTRAL
+                        </button>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Total de Clientes</h3>
+                                <div class="stat-value" id="statTotal">0</div>
+                            </div>
+                            <div class="stat-icon icon-blue">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Pendentes</h3>
+                                <div class="stat-value" id="statPendentes">0</div>
+                            </div>
+                            <div class="stat-icon icon-yellow">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Aprovados</h3>
+                                <div class="stat-value" id="statAprovados">0</div>
+                            </div>
+                            <div class="stat-icon icon-green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Reprovados</h3>
+                                <div class="stat-value" id="statReprovados">0</div>
+                            </div>
+                            <div class="stat-icon icon-red">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Crédito Total</h3>
+                                <div class="stat-value" id="statCredito">R$ 0,00</div>
+                            </div>
+                            <div class="stat-icon icon-blue">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>Inadimplentes</h3>
+                                <div class="stat-value" id="statInadimplentes">0</div>
+                            </div>
+                            <div class="stat-icon icon-red">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-chart-pie"></i> Distribuição de Cadastros</div>
+                        <div style="height: 300px; display: flex; align-items: center; justify-content: center; background: #fcfcfc; border-radius: 10px; border: 1px dashed #ddd;">
+                            <div style="text-align: center; color: #999;">
+                                <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                                <p>Gráficos de Desempenho em Tempo Real</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-clock"></i> Últimos Cadastros</div>
+                        <div class="table-container">
+                            <table id="table-recent">
+                                <thead>
+                                    <tr>
+                                        <th>Nome/Razão Social</th>
+                                        <th>Tipo</th>
+                                        <th>Data</th>
+                                        <th>Status</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cadastro Seleção View -->
+                <section id="cadastro-selecao" class="view-section">
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <h2 style="color: var(--primary-color); font-size: 1.8rem;">Iniciar Novo Cadastro</h2>
+                        <p style="color: var(--text-muted);">Selecione o tipo de ficha que deseja criar.</p>
+                    </div>
+                    <div style="display: flex; gap: 40px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 20px;">
+                        <div class="card" style="width: 350px; text-align: center; cursor: pointer; transition: var(--transition); border-top: 5px solid var(--primary-color);" onclick="switchView('pf', 'Criar Ficha - Pessoa Física')">
+                            <i class="fas fa-user-edit" style="font-size: 4.5rem; color: var(--primary-color); margin-bottom: 25px;"></i>
+                            <h3 style="font-size: 1.5rem;">Criar Ficha PF</h3>
+                            <p style="color: var(--text-muted); margin-top: 15px; font-size: 0.95rem;">Abrir formulário estático para cadastro de Pessoa Física.</p>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 30px;">Abrir Formulário</button>
+                        </div>
+                        <div class="card" style="width: 350px; text-align: center; cursor: pointer; transition: var(--transition); border-top: 5px solid var(--primary-color);" onclick="switchView('pj', 'Criar Ficha - Pessoa Jurídica')">
+                            <i class="fas fa-file-invoice" style="font-size: 4.5rem; color: var(--primary-color); margin-bottom: 25px;"></i>
+                            <h3 style="font-size: 1.5rem;">Criar Ficha PJ</h3>
+                            <p style="color: var(--text-muted); margin-top: 15px; font-size: 0.95rem;">Abrir formulário estático para cadastro de Pessoa Jurídica.</p>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 30px;">Abrir Formulário</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Wizard Modal/Overlay -->
+                <div id="wizard-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2000; align-items: center; justify-content: center;">
+                    <div class="card" style="width: 600px; max-width: 90%; position: relative; animation: slideInUp 0.4s ease;">
+                        <button onclick="closeWizard()" style="position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;">&times;</button>
+                        <div id="wizard-step-container">
+                            <div style="text-align: center; margin-bottom: 30px;">
+                                <div id="wizard-progress-step" style="font-size: 0.8rem; font-weight: bold; color: var(--primary-color); margin-bottom: 10px;">PASSO 1 DE 5</div>
+                                <h2 id="wizard-question" style="font-size: 1.4rem; color: var(--text-main);">Qual o tipo de cliente que deseja cadastrar?</h2>
+                            </div>
+                            <div id="wizard-options" style="display: flex; flex-direction: column; gap: 15px;">
+                                <!-- Options will be injected here -->
+                            </div>
+                            <div id="wizard-input-container" style="display: none;">
+                                <input type="text" id="wizard-input" class="form-control" style="width: 100%; font-size: 1.1rem; padding: 15px;">
+                            </div>
+                            <div class="btn-group" style="margin-top: 40px; justify-content: space-between;">
+                                <button class="btn btn-secondary" id="wizard-prev" onclick="wizardPrev()" style="visibility: hidden;">Anterior</button>
+                                <button class="btn btn-primary" id="wizard-next" onclick="wizardNext()">Próximo</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    @keyframes slideInUp {
+                        from { transform: translateY(50px); opacity: 0; }
+                        to { transform: translateY(0); opacity: 1; }
+                    }
+                    .wizard-card:hover { border-color: var(--success); transform: translateY(-5px); }
+                    .wizard-option {
+                        padding: 15px 20px;
+                        border: 2px solid var(--secondary-color);
+                        border-radius: 10px;
+                        cursor: pointer;
+                        transition: var(--transition);
+                        font-weight: 500;
+                        display: flex;
+                        align-items: center;
+                        gap: 15px;
+                    }
+                    .wizard-option:hover { border-color: var(--primary-color); background: var(--secondary-color); }
+                    .wizard-option.selected { border-color: var(--primary-color); background: #e0eeff; }
+                </style>
+
+                <!-- PF View -->
+                <section id="pf" class="view-section">
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Preenchimento do Formulário</span>
+                            <span id="pf-progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="pf-progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <form id="form-pf">
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-user"></i> Dados Pessoais</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nome Completo <span>*</span></label>
+                                    <input type="text" class="form-control" name="nome" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>CPF <span>*</span></label>
+                                    <input type="text" class="form-control mask-cpf" name="cpf" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>RG <span>*</span></label>
+                                    <input type="text" class="form-control" name="rg" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Órgão Emissor <span>*</span></label>
+                                    <input type="text" class="form-control" name="orgao_emissor" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Data de Emissão</label>
+                                    <input type="date" class="form-control" name="data_emissao">
+                                </div>
+                                <div class="form-group">
+                                    <label>Data de Nascimento <span>*</span></label>
+                                    <input type="date" class="form-control" name="data_nascimento" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Estado Civil <span>*</span></label>
+                                    <select class="form-control" name="estado_civil" required>
+                                        <option value="">Selecione</option>
+                                        <option>Solteiro(a)</option>
+                                        <option>Casado(a)</option>
+                                        <option>Divorciado(a)</option>
+                                        <option>Viúvo(a)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nacionalidade</label>
+                                    <input type="text" class="form-control" name="nacionalidade" value="Brasileira">
+                                </div>
+                                <div class="form-group">
+                                    <label>Nome da Mãe <span>*</span></label>
+                                    <input type="text" class="form-control" name="nome_mae" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Sexo</label>
+                                    <select class="form-control" name="sexo">
+                                        <option>Masculino</option>
+                                        <option>Feminino</option>
+                                        <option>Outro</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-phone"></i> Contato</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Telefone <span>*</span></label>
+                                    <input type="text" class="form-control mask-phone" name="telefone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Celular <span>*</span></label>
+                                    <input type="text" class="form-control mask-phone" name="celular" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>WhatsApp</label>
+                                    <input type="text" class="form-control mask-phone" name="whatsapp">
+                                </div>
+                                <div class="form-group">
+                                    <label>E-mail <span>*</span></label>
+                                    <input type="email" class="form-control" name="email" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-map-marker-alt"></i> Endereço</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>CEP <span>*</span></label>
+                                    <input type="text" class="form-control mask-cep" name="cep" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rua <span>*</span></label>
+                                    <input type="text" class="form-control" name="rua" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Número <span>*</span></label>
+                                    <input type="text" class="form-control" name="numero" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Complemento</label>
+                                    <input type="text" class="form-control" name="complemento">
+                                </div>
+                                <div class="form-group">
+                                    <label>Bairro <span>*</span></label>
+                                    <input type="text" class="form-control" name="bairro" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cidade <span>*</span></label>
+                                    <input type="text" class="form-control" name="cidade" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Estado <span>*</span></label>
+                                    <input type="text" class="form-control" name="estado" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-briefcase"></i> Profissional</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Empresa <span>*</span></label>
+                                    <input type="text" class="form-control" name="empresa" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cargo <span>*</span></label>
+                                    <input type="text" class="form-control" name="cargo" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Profissão <span>*</span></label>
+                                    <input type="text" class="form-control" name="profissao" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tempo de Empresa <span>*</span></label>
+                                    <input type="text" class="form-control" name="tempo_empresa" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Renda Mensal <span>*</span></label>
+                                    <input type="text" class="form-control mask-money" name="renda_mensal" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Outras Rendas</label>
+                                    <input type="text" class="form-control mask-money" name="outras_rendas">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-hand-holding-usd"></i> Crédito</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Limite Solicitado <span>*</span></label>
+                                    <input type="text" class="form-control mask-money" name="limite_solicitado" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Forma de Pagamento <span>*</span></label>
+                                    <select class="form-control" name="forma_pagamento" required>
+                                        <option>Boleto</option>
+                                        <option>Cartão</option>
+                                        <option>Pix</option>
+                                        <option>Transferência</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Prazo <span>*</span></label>
+                                    <input type="text" class="form-control" name="prazo" placeholder="Ex: 30 dias" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-university"></i> Referências Bancárias</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Banco Principal</label>
+                                    <input type="text" class="form-control" name="banco_pf">
+                                </div>
+                                <div class="form-group">
+                                    <label>Agência/Conta</label>
+                                    <input type="text" class="form-control" name="conta_pf">
+                                </div>
+                                <div class="form-group">
+                                    <label>Tempo de Conta</label>
+                                    <input type="text" class="form-control" name="tempo_conta_pf">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-shopping-cart"></i> Referências Comerciais</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Fornecedor 1 (Nome/Tel)</label>
+                                    <input type="text" class="form-control" name="ref_com_1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Fornecedor 2 (Nome/Tel)</label>
+                                    <input type="text" class="form-control" name="ref_com_2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="border-left: 5px solid var(--primary-color);">
+                            <div class="card-title"><i class="fas fa-plus-circle"></i> Patrimônio e Informações de Risco</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Possui Imóvel Próprio?</label>
+                                    <select class="form-control" name="imovel_proprio">
+                                        <option value="">Selecione...</option>
+                                        <option>Sim (Urbano)</option>
+                                        <option>Sim (Rural)</option>
+                                        <option>Não (Alugado)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Valor Estimado do Patrimônio</label>
+                                    <input type="text" class="form-control mask-money" name="valor_patrimonio">
+                                </div>
+                                <div class="form-group">
+                                    <label>Veículos (Modelo/Ano/Placa)</label>
+                                    <input type="text" class="form-control" name="veiculos_detalhe">
+                                </div>
+                                <div class="form-group">
+                                    <label>LinkedIn/Rede Social</label>
+                                    <input type="text" class="form-control" name="redes_sociais">
+                                </div>
+                                <div class="form-group">
+                                    <label>Nome do Cônjuge</label>
+                                    <input type="text" class="form-control" name="nome_conjuge">
+                                </div>
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label>Observações para Análise de Crédito</label>
+                                    <textarea class="form-control" name="observacoes" rows="3" placeholder="Detalhes que podem ajudar na aprovação..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('form-pf')">Limpar</button>
+                            <button type="submit" class="btn btn-primary">Salvar Cadastro</button>
+                        </div>
+                    </form>
+
+                    <div class="card" style="margin-top: 30px;">
+                        <div class="card-title"><i class="fas fa-list"></i> Clientes Pessoa Física</div>
+                        <div class="filter-bar" style="display: flex; gap: 15px; margin-bottom: 20px;">
+                            <input type="text" id="search-pf" class="form-control" placeholder="Pesquisar por nome ou CPF..." oninput="applyFilters('pf')">
+                            <select id="filter-status-pf" class="form-control" onchange="applyFilters('pf')">
+                                <option value="">Todos os Status</option>
+                                <option>Aprovado</option>
+                                <option>Em análise</option>
+                                <option>Reprovado</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table id="table-pf">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>CPF</th>
+                                        <th>Cidade/UF</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PJ View -->
+                <section id="pj" class="view-section">
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Preenchimento do Formulário (PJ)</span>
+                            <span id="pj-progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="pj-progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <form id="form-pj">
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-building"></i> Dados da Empresa</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Razão Social <span>*</span></label>
+                                    <input type="text" class="form-control" name="razao_social" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nome Fantasia <span>*</span></label>
+                                    <input type="text" class="form-control" name="nome_fantasia" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>CNPJ <span>*</span></label>
+                                    <input type="text" class="form-control mask-cnpj" name="cnpj" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Inscrição Estadual <span>*</span></label>
+                                    <input type="text" class="form-control" name="ie" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Inscrição Municipal</label>
+                                    <input type="text" class="form-control" name="im">
+                                </div>
+                                <div class="form-group">
+                                    <label>CNAE <span>*</span></label>
+                                    <input type="text" class="form-control" name="cnae" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ramo de Atividade <span>*</span></label>
+                                    <input type="text" class="form-control" name="ramo" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Data de Abertura <span>*</span></label>
+                                    <input type="date" class="form-control" name="data_abertura" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Porte <span>*</span></label>
+                                    <select class="form-control" name="porte" required>
+                                        <option>MEI</option>
+                                        <option>ME</option>
+                                        <option>EPP</option>
+                                        <option>Médio Porte</option>
+                                        <option>Grande Porte</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-phone"></i> Contato e Endereço</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Telefone <span>*</span></label>
+                                    <input type="text" class="form-control mask-phone" name="telefone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Celular</label>
+                                    <input type="text" class="form-control mask-phone" name="celular">
+                                </div>
+                                <div class="form-group">
+                                    <label>E-mail <span>*</span></label>
+                                    <input type="email" class="form-control" name="email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Site</label>
+                                    <input type="url" class="form-control" name="site">
+                                </div>
+                                <div class="form-group">
+                                    <label>CEP <span>*</span></label>
+                                    <input type="text" class="form-control mask-cep" name="cep" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rua <span>*</span></label>
+                                    <input type="text" class="form-control" name="rua" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Número <span>*</span></label>
+                                    <input type="text" class="form-control" name="numero" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cidade <span>*</span></label>
+                                    <input type="text" class="form-control" name="cidade" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Estado <span>*</span></label>
+                                    <input type="text" class="form-control" name="estado" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-user-tie"></i> Representante Legal</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nome do Representante <span>*</span></label>
+                                    <input type="text" class="form-control" name="representante" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>CPF do Representante <span>*</span></label>
+                                    <input type="text" class="form-control mask-cpf" name="cpf_rep" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cargo <span>*</span></label>
+                                    <input type="text" class="form-control" name="cargo_rep" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-university"></i> Financeiro</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Banco <span>*</span></label>
+                                    <input type="text" class="form-control" name="banco" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Agência <span>*</span></label>
+                                    <input type="text" class="form-control" name="agencia" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Conta <span>*</span></label>
+                                    <input type="text" class="form-control" name="conta" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Faturamento Mensal <span>*</span></label>
+                                    <input type="text" class="form-control mask-money" name="faturamento" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Capital Social</label>
+                                    <input type="text" class="form-control mask-money" name="capital_social">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title"><i class="fas fa-hand-holding-usd"></i> Crédito</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Limite Solicitado <span>*</span></label>
+                                    <input type="text" class="form-control mask-money" name="limite_solicitado" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Condição de Pagamento <span>*</span></label>
+                                    <input type="text" class="form-control" name="condicao_pagamento" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="border-left: 5px solid var(--primary-color);">
+                            <div class="card-title"><i class="fas fa-shield-alt"></i> Compliance e Dados de Mercado</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Inscrição Municipal</label>
+                                    <input type="text" class="form-control" name="im">
+                                </div>
+                                <div class="form-group">
+                                    <label>Capital Social Integralizado</label>
+                                    <input type="text" class="form-control mask-money" name="capital_social">
+                                </div>
+                                <div class="form-group">
+                                    <label>Principais Clientes (Top 3)</label>
+                                    <input type="text" class="form-control" name="principais_clientes">
+                                </div>
+                                <div class="form-group">
+                                    <label>Principais Fornecedores (Top 3)</label>
+                                    <input type="text" class="form-control" name="principais_fornecedores">
+                                </div>
+                                <div class="form-group">
+                                    <label>Patrimônio Líquido Estimado</label>
+                                    <input type="text" class="form-control mask-money" name="patrimonio_pj">
+                                </div>
+                                <div class="form-group">
+                                    <label>Certificações/Qualificações</label>
+                                    <input type="text" class="form-control" name="certificacoes" placeholder="Ex: ISO 9001, OEA...">
+                                </div>
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label>Referências Comerciais Detalhadas</label>
+                                    <textarea class="form-control" name="ref_comerciais" rows="3" placeholder="Nome do Fornecedor - Telefone - Tempo de Relacionamento"></textarea>
+                                </div>
+                                <div class="form-group" style="grid-column: span 2;">
+                                    <label>Observações Estratégicas</label>
+                                    <textarea class="form-control" name="observacoes" rows="3" placeholder="Informações relevantes para a concessão de crédito..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="resetForm('form-pj')">Limpar</button>
+                            <button type="submit" class="btn btn-primary">Salvar Cadastro</button>
+                        </div>
+                    </form>
+
+                    <div class="card" style="margin-top: 30px;">
+                        <div class="card-title"><i class="fas fa-list"></i> Clientes Pessoa Jurídica</div>
+                        <div class="filter-bar" style="display: flex; gap: 15px; margin-bottom: 20px;">
+                            <input type="text" id="search-pj" class="form-control" placeholder="Pesquisar por Razão Social ou CNPJ..." oninput="applyFilters('pj')">
+                            <select id="filter-status-pj" class="form-control" onchange="applyFilters('pj')">
+                                <option value="">Todos os Status</option>
+                                <option>Aprovado</option>
+                                <option>Em análise</option>
+                                <option>Reprovado</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table id="table-pj">
+                                <thead>
+                                    <tr>
+                                        <th>Razão Social</th>
+                                        <th>CNPJ</th>
+                                        <th>Faturamento</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Checklist View -->
+                <section id="checklist" class="view-section">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-tasks"></i> Checklist Documental</div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Documento</th>
+                                        <th>Tipo</th>
+                                        <th>Status</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>RG/CPF ou CNH</td><td>Obrigatório</td><td><span class="badge badge-success">Recebido</span></td><td><button class="btn-action"><i class="fas fa-eye"></i></button></td></tr>
+                                    <tr><td>Comprovante de Residência</td><td>Obrigatório</td><td><span class="badge badge-warning">Pendente</span></td><td><button class="btn-action"><i class="fas fa-upload"></i></button></td></tr>
+                                    <tr><td>Contrato Social (PJ)</td><td>Obrigatório</td><td><span class="badge badge-danger">Reprovado</span></td><td><button class="btn-action"><i class="fas fa-sync"></i></button></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analise View -->
+                <section id="analise" class="view-section">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-chart-line"></i> Painel de Análise de Crédito</div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Score</th>
+                                        <th>Consulta SPC/Serasa</th>
+                                        <th>Limite Sugerido</th>
+                                        <th>Status</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-analise-body">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div id="analise-detalhe" class="card" style="display: none;">
+                        <div class="card-title"><i class="fas fa-search-dollar"></i> Detalhes da Análise: <span id="analise-cliente-nome"></span></div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Score Serasa</label>
+                                <input type="text" class="form-control" id="analise-score" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Pendências Financeiras</label>
+                                <input type="text" class="form-control" id="analise-pendencias" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Limite Aprovado</label>
+                                <input type="text" class="form-control mask-money" id="analise-limite-aprovado">
+                            </div>
+                            <div class="form-group">
+                                <label>Status da Decisão</label>
+                                <select class="form-control" id="analise-decisao">
+                                    <option>Aprovado</option>
+                                    <option>Em análise</option>
+                                    <option>Reprovado</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: span 2;">
+                                <label>Parecer Técnico</label>
+                                <textarea class="form-control" id="analise-parecer" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveAnalise()">Salvar Decisão</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Historico View -->
+                <section id="historico" class="view-section">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-history"></i> Histórico de Alterações</div>
+                        <div class="table-container">
+                            <table id="table-history">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Ação</th>
+                                        <th>Entidade</th>
+                                        <th>Detalhes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History items -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Relatorios View -->
+                <section id="relatorios" class="view-section">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-file-export"></i> Exportar Dados</div>
+                        <p style="margin-bottom: 20px; color: var(--text-muted);">Baixe todos os dados do sistema em formato JSON para backup ou migração.</p>
+                        <button class="btn btn-primary" onclick="exportJSON()"><i class="fas fa-download"></i> Exportar JSON</button>
+                        
+                        <div style="margin-top: 40px;">
+                            <div class="card-title"><i class="fas fa-file-import"></i> Importar Dados</div>
+                            <p style="margin-bottom: 20px; color: var(--text-muted);">Selecione um arquivo JSON para restaurar os dados.</p>
+                            <input type="file" id="importFile" style="display: none;" onchange="importJSON(event)">
+                            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()"><i class="fas fa-upload"></i> Selecionar Arquivo</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Config View -->
+                <section id="config" class="view-section">
+                    <div class="card">
+                        <div class="card-title"><i class="fas fa-user-cog"></i> Configurações do Sistema</div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Nome da Empresa</label>
+                                <input type="text" class="form-control" value="Minas Distribuidora">
+                            </div>
+                            <div class="form-group">
+                                <label>E-mail do Administrador</label>
+                                <input type="email" class="form-control" value="admin@minas.com.br">
+                            </div>
+                            <div class="form-group">
+                                <label>Moeda Padrão</label>
+                                <select class="form-control">
+                                    <option>BRL (R$)</option>
+                                    <option>USD ($)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary">Salvar Alterações</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Basic Navigation Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.getElementById('sidebar');
+            const content = document.getElementById('content');
+            const toggleBtn = document.getElementById('toggleSidebar');
+            const menuItems = document.querySelectorAll('.menu-item');
+            const viewSections = document.querySelectorAll('.view-section');
+            const viewTitle = document.getElementById('viewTitle');
+            const clockEl = document.getElementById('clock');
+
+            // Sidebar Toggle
+            toggleBtn.addEventListener('click', () => {
+                sidebar.classList.toggle('collapsed');
+                content.classList.toggle('expanded');
+            });
+
+            // View Switching Logic
+            window.switchView = (viewId, title) => {
+                viewSections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === viewId) {
+                        section.classList.add('active');
+                    }
+                });
+
+                menuItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('data-view') === viewId) {
+                        item.classList.add('active');
+                    }
+                });
+
+                if (title) viewTitle.textContent = title;
+                
+                // Special case for selection screen buttons
+                if (viewId === 'pf' || viewId === 'pj') {
+                    const parentMenu = document.querySelector('[data-view="cadastro-selecao"]');
+                    if (parentMenu) parentMenu.classList.add('active');
+                }
+            };
+
+            menuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetView = item.getAttribute('data-view');
+                    const title = item.querySelector('span') ? item.querySelector('span').textContent : null;
+                    switchView(targetView, title);
+                });
+            });
+
+            // Real-time Clock
+            function updateClock() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('pt-BR');
+                clockEl.textContent = timeStr;
+            }
+            setInterval(updateClock, 1000);
+            updateClock();
+
+            // Form Masks
+            const applyMasks = () => {
+                document.querySelectorAll('.mask-cpf').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let v = e.target.value.replace(/\D/g, "");
+                        v = v.replace(/(\d{3})(\d)/, "$1.$2");
+                        v = v.replace(/(\d{3})(\d)/, "$1.$2");
+                        v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+                        e.target.value = v.substring(0, 14);
+                    });
+                });
+
+                document.querySelectorAll('.mask-cnpj').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let v = e.target.value.replace(/\D/g, "");
+                        v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+                        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+                        v = v.replace(/\.(\d{3})(\d)/, ".$1/$2");
+                        v = v.replace(/(\d{4})(\d)/, "$1-$2");
+                        e.target.value = v.substring(0, 18);
+                    });
+                });
+
+                document.querySelectorAll('.mask-cep').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let v = e.target.value.replace(/\D/g, "");
+                        v = v.replace(/^(\d{5})(\d)/, "$1-$2");
+                        e.target.value = v.substring(0, 9);
+                    });
+                });
+
+                document.querySelectorAll('.mask-phone').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let v = e.target.value.replace(/\D/g, "");
+                        v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+                        v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+                        e.target.value = v.substring(0, 15);
+                    });
+                });
+
+                document.querySelectorAll('.mask-money').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        let v = e.target.value.replace(/\D/g, "");
+                        v = (v/100).toFixed(2).replace(".", ",");
+                        v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+                        e.target.value = "R$ " + v;
+                    });
+                });
+            };
+            applyMasks();
+
+            // Progress Bar Logic
+            const updateProgress = (formId, barId, percentId) => {
+                const form = document.getElementById(formId);
+                const bar = document.getElementById(barId);
+                const percent = document.getElementById(percentId);
+                const inputs = form.querySelectorAll('input[required], select[required]');
+                
+                const update = () => {
+                    let filled = 0;
+                    inputs.forEach(input => {
+                        if (input.value.trim() !== "") filled++;
+                    });
+                    const p = Math.round((filled / inputs.length) * 100);
+                    bar.style.width = p + '%';
+                    percent.textContent = p + '%';
+                };
+
+                inputs.forEach(input => {
+                    input.addEventListener('input', update);
+                    input.addEventListener('change', update);
+                });
+            };
+
+            updateProgress('form-pf', 'pf-progress-bar', 'pf-progress-percent');
+            updateProgress('form-pj', 'pj-progress-bar', 'pj-progress-percent');
+
+            // CRUD Logic
+            const state = {
+                pf: JSON.parse(localStorage.getItem('minas_pf')) || [],
+                pj: JSON.parse(localStorage.getItem('minas_pj')) || [],
+                history: JSON.parse(localStorage.getItem('minas_history')) || []
+            };
+
+            const saveState = () => {
+                localStorage.setItem('minas_pf', JSON.stringify(state.pf));
+                localStorage.setItem('minas_pj', JSON.stringify(state.pj));
+                localStorage.setItem('minas_history', JSON.stringify(state.history));
+                updateDashboard();
+                renderHistory();
+            };
+
+            const addHistory = (action, entity, details) => {
+                state.history.unshift({
+                    date: new Date().toLocaleString('pt-BR'),
+                    action,
+                    entity,
+                    details
+                });
+                saveState();
+            };
+
+            const showToast = (message, type = 'success') => {
+                const container = document.getElementById('toast-container') || (() => {
+                    const div = document.createElement('div');
+                    div.id = 'toast-container';
+                    document.body.appendChild(div);
+                    return div;
+                })();
+                
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icon = type === 'success' ? 'check-circle' : (type === 'error' ? 'exclamation-circle' : 'info-circle');
+                toast.innerHTML = `<i class="fas fa-${icon}"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            };
+
+            const renderTable = (type) => {
+                const tbody = document.querySelector(`#table-${type} tbody`);
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                const data = state[type];
+
+                data.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    if (type === 'pf') {
+                        tr.innerHTML = `
+                            <td>${item.nome}</td>
+                            <td>${item.cpf}</td>
+                            <td>${item.cidade}/${item.estado}</td>
+                            <td><span class="badge badge-${getStatusClass(item.status)}">${item.status || 'Em análise'}</span></td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" style="padding: 5px 10px; font-size: 0.75rem;" onclick="generatePDF('pf', ${index})"><i class="fas fa-file-alt"></i> Gerar Ficha</button>
+                                <button class="btn-action" onclick="editItem('pf', ${index})" title="Editar"><i class="fas fa-edit"></i></button>
+                                <button class="btn-action btn-del" onclick="deleteItem('pf', ${index})" title="Excluir"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                    } else {
+                        tr.innerHTML = `
+                            <td>${item.razao_social}</td>
+                            <td>${item.cnpj}</td>
+                            <td>${item.faturamento}</td>
+                            <td><span class="badge badge-${getStatusClass(item.status)}">${item.status || 'Em análise'}</span></td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" style="padding: 5px 10px; font-size: 0.75rem;" onclick="generatePDF('pj', ${index})"><i class="fas fa-file-alt"></i> Gerar Ficha</button>
+                                <button class="btn-action" onclick="editItem('pj', ${index})" title="Editar"><i class="fas fa-edit"></i></button>
+                                <button class="btn-action btn-del" onclick="deleteItem('pj', ${index})" title="Excluir"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                    }
+                    tbody.appendChild(tr);
+                });
+            };
+
+            const renderHistory = () => {
+                const tbody = document.querySelector('#table-history tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                state.history.slice(0, 20).forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.date}</td>
+                        <td><strong>${item.action}</strong></td>
+                        <td>${item.entity}</td>
+                        <td>${item.details}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            };
+
+            const getStatusClass = (status) => {
+                if (status === 'Aprovado') return 'success';
+                if (status === 'Reprovado') return 'danger';
+                return 'warning';
+            };
+
+            const updateDashboard = () => {
+                const total = state.pf.length + state.pj.length;
+                const all_pf = state.pf.map((i, idx) => ({...i, type: 'PF', originalIndex: idx}));
+                const all_pj = state.pj.map((i, idx) => ({...i, type: 'PJ', originalIndex: idx}));
+                const all = [...all_pf, ...all_pj];
+                
+                const aprovados = all.filter(c => c.status === 'Aprovado').length;
+                const reprovados = all.filter(c => c.status === 'Reprovado').length;
+                const pendentes = total - aprovados - reprovados;
+
+                document.getElementById('statTotal').textContent = total;
+                document.getElementById('statPendentes').textContent = pendentes;
+                document.getElementById('statAprovados').textContent = aprovados;
+                document.getElementById('statReprovados').textContent = reprovados;
+
+                // Calculate Total Credit
+                const totalCredit = all.reduce((acc, curr) => {
+                    const val = (curr.limite_solicitado || "0").replace(/[^\d,]/g, "").replace(",", ".");
+                    return acc + parseFloat(val || 0);
+                }, 0);
+                document.getElementById('statCredito').textContent = totalCredit.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                document.getElementById('statInadimplentes').textContent = all.filter(c => c.inadimplente).length;
+
+                // Update Recent Table
+                const recentTbody = document.querySelector('#table-recent tbody');
+                if (recentTbody) {
+                    recentTbody.innerHTML = '';
+                    const sorted = all.sort((a, b) => new Date(b.data_cadastro) - new Date(a.data_cadastro)).slice(0, 5);
+                    sorted.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${item.nome || item.razao_social}</td>
+                            <td><span class="badge" style="background: #eee; color: #666;">${item.type}</span></td>
+                            <td>${new Date(item.data_cadastro).toLocaleDateString('pt-BR')}</td>
+                            <td><span class="badge badge-${getStatusClass(item.status)}">${item.status}</span></td>
+                            <td><button class="btn btn-secondary btn-sm" onclick="generatePDF('${item.type.toLowerCase()}', ${item.originalIndex})"><i class="fas fa-file-alt"></i> Ficha</button></td>
+                        `;
+                        recentTbody.appendChild(tr);
+                    });
+                }
+
+                // Update Analise Table
+                const analiseTbody = document.getElementById('table-analise-body');
+                if (analiseTbody) {
+                    analiseTbody.innerHTML = '';
+                    all.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${item.nome || item.razao_social} (${item.type})</td>
+                            <td>${Math.floor(Math.random() * 400) + 400}</td>
+                            <td><span class="badge badge-success">Nada consta</span></td>
+                            <td>${item.limite_solicitado}</td>
+                            <td><span class="badge badge-${getStatusClass(item.status)}">${item.status}</span></td>
+                            <td><button class="btn-action" onclick="abrirAnalise('${item.type}', ${item.originalIndex})"><i class="fas fa-gavel"></i> Analisar</button></td>
+                        `;
+                        analiseTbody.appendChild(tr);
+                    });
+                }
+            };
+
+            let currentAnalise = null;
+            window.abrirAnalise = (type, index) => {
+                const item = state[type.toLowerCase()][index];
+                currentAnalise = { type: type.toLowerCase(), index };
+                document.getElementById('analise-detalhe').style.display = 'block';
+                document.getElementById('analise-cliente-nome').textContent = item.nome || item.razao_social;
+                document.getElementById('analise-score').value = Math.floor(Math.random() * 400) + 400;
+                document.getElementById('analise-pendencias').value = "Nenhuma pendência encontrada";
+                document.getElementById('analise-limite-aprovado').value = item.limite_solicitado;
+                document.getElementById('analise-decisao').value = item.status || 'Em análise';
+                document.getElementById('analise-parecer').value = item.parecer || "";
+                
+                // Scroll to detail
+                document.getElementById('analise-detalhe').scrollIntoView({ behavior: 'smooth' });
+            };
+
+            window.saveAnalise = () => {
+                if (!currentAnalise) return;
+                const { type, index } = currentAnalise;
+                const item = state[type][index];
+                item.status = document.getElementById('analise-decisao').value;
+                item.parecer = document.getElementById('analise-parecer').value;
+                item.limite_aprovado = document.getElementById('analise-limite-aprovado').value;
+                
+                addHistory('Análise de Crédito', type.toUpperCase(), `Decisão: ${item.status} para ${item.nome || item.razao_social}`);
+                saveState();
+                showToast('Análise salva com sucesso!');
+                document.getElementById('analise-detalhe').style.display = 'none';
+                renderTable(type);
+            };
+
+            // Global functions for buttons
+            window.editItem = (type, index) => {
+                const item = state[type][index];
+                const form = document.getElementById(`form-${type}`);
+                const viewBtn = document.querySelector(`.menu-item[data-view="${type}"]`);
+                
+                viewBtn.click(); // Switch view
+                
+                // Fill form
+                Object.keys(item).forEach(key => {
+                    const input = form.querySelector(`[name="${key}"]`);
+                    if (input) input.value = item[key];
+                });
+
+                // Change submit behavior to update
+                form.onsubmit = (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(form);
+                    const updatedItem = Object.fromEntries(formData.entries());
+                    updatedItem.status = item.status; // Keep status
+                    state[type][index] = updatedItem;
+                    addHistory('Edição', type.toUpperCase(), updatedItem.nome || updatedItem.razao_social);
+                    showToast('Cadastro atualizado com sucesso!');
+                    resetForm(`form-${type}`);
+                    form.onsubmit = null; // Reset to default (which we'll define below)
+                    setupFormSubmit(type); 
+                    renderTable(type);
+                };
+            };
+
+            window.deleteItem = (type, index) => {
+                if (confirm('Tem certeza que deseja excluir este cadastro?')) {
+                    const item = state[type][index];
+                    state[type].splice(index, 1);
+                    addHistory('Exclusão', type.toUpperCase(), item.nome || item.razao_social);
+                    saveState();
+                    renderTable(type);
+                    showToast('Cadastro excluído com sucesso!', 'warning');
+                }
+            };
+
+            const setupFormSubmit = (type) => {
+                const form = document.getElementById(`form-${type}`);
+                form.onsubmit = (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(form);
+                    const item = Object.fromEntries(formData.entries());
+                    item.status = 'Em análise';
+                    item.data_cadastro = new Date().toISOString();
+                    state[type].push(item);
+                    addHistory('Novo Cadastro', type.toUpperCase(), item.nome || item.razao_social);
+                    saveState();
+                    renderTable(type);
+                    resetForm(`form-${type}`);
+                    showToast('Cadastro realizado com sucesso!');
+                };
+            };
+
+            setupFormSubmit('pf');
+            setupFormSubmit('pj');
+            renderTable('pf');
+            renderTable('pj');
+            renderHistory();
+            
+            // Add Sample Data if empty
+            if (state.pf.length === 0 && state.pj.length === 0) {
+                state.pf.push({
+                    nome: "João Silva Exemplo",
+                    cpf: "123.456.789-00",
+                    rg: "12.345.678-9",
+                    orgao_emissor: "SSP/MG",
+                    data_nascimento: "1985-05-20",
+                    estado_civil: "Casado(a)",
+                    cep: "30123-456",
+                    cidade: "Belo Horizonte",
+                    estado: "MG",
+                    telefone: "(31) 98888-7777",
+                    celular: "(31) 97777-6666",
+                    email: "joao@exemplo.com.br",
+                    nome_mae: "Maria Silva",
+                    empresa: "Tech Minas",
+                    cargo: "Analista",
+                    profissao: "TI",
+                    tempo_empresa: "5 anos",
+                    renda_mensal: "R$ 5.000,00",
+                    limite_solicitado: "R$ 10.000,00",
+                    status: "Aprovado",
+                    data_cadastro: new Date().toISOString()
+                });
+                state.pj.push({
+                    razao_social: "Minas Logística LTDA",
+                    nome_fantasia: "Minas Log",
+                    cnpj: "12.345.678/0001-99",
+                    ie: "123.456.789.000",
+                    cnae: "4930-2/02",
+                    ramo: "Transportes",
+                    data_abertura: "2010-01-15",
+                    porte: "Médio Porte",
+                    telefone: "(31) 3333-4444",
+                    email: "contato@minaslog.com.br",
+                    representante: "Carlos Mendes",
+                    cpf_rep: "987.654.321-11",
+                    cargo_rep: "Diretor",
+                    banco: "Itaú",
+                    agencia: "0001",
+                    conta: "12345-6",
+                    faturamento: "R$ 150.000,00",
+                    limite_solicitado: "R$ 50.000,00",
+                    condicao_pagamento: "30 dias",
+                    status: "Em análise",
+                    data_cadastro: new Date().toISOString()
+                });
+                saveState();
+                renderTable('pf');
+                renderTable('pj');
+            }
+
+            updateDashboard();
+
+            // Search and Filters
+            window.applyFilters = (type) => {
+                const search = document.getElementById(`search-${type}`).value.toLowerCase();
+                const status = document.getElementById(`filter-status-${type}`).value;
+                const tbody = document.querySelector(`#table-${type} tbody`);
+                tbody.innerHTML = '';
+
+                const filtered = state[type].filter(item => {
+                    const matchesSearch = (item.nome || item.razao_social || '').toLowerCase().includes(search) ||
+                                         (item.cpf || item.cnpj || '').includes(search);
+                    const matchesStatus = status === '' || item.status === status;
+                    return matchesSearch && matchesStatus;
+                });
+
+                filtered.forEach((item, index) => {
+                    // Re-render row (simplified for brevity, should use a helper)
+                    const tr = document.createElement('tr');
+                    const name = type === 'pf' ? item.nome : item.razao_social;
+                    const doc = type === 'pf' ? item.cpf : item.cnpj;
+                    const extra = type === 'pf' ? `${item.cidade}/${item.estado}` : item.faturamento;
+                    tr.innerHTML = `
+                        <td>${name}</td>
+                        <td>${doc}</td>
+                        <td>${extra}</td>
+                        <td><span class="badge badge-${getStatusClass(item.status)}">${item.status || 'Em análise'}</span></td>
+                        <td>
+                            <button class="btn-action" onclick="editItem('${type}', ${index})"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-del" onclick="deleteItem('${type}', ${index})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            };
+
+            // Export / Import JSON
+            window.exportJSON = () => {
+                const dataStr = JSON.stringify(state, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', 'minas_distribuidora_data.json');
+                linkElement.click();
+                showToast('Dados exportados com sucesso!');
+            };
+
+            window.importJSON = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const imported = JSON.parse(e.target.result);
+                        if (imported.pf && imported.pj) {
+                            state.pf = imported.pf;
+                            state.pj = imported.pj;
+                            state.history = imported.history || [];
+                            saveState();
+                            renderTable('pf');
+                            renderTable('pj');
+                            updateDashboard();
+                            showToast('Dados importados com sucesso!');
+                        }
+                    } catch (err) {
+                        showToast('Erro ao importar arquivo JSON!', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            };
+
+            // PDF and Print (Simplified using window.print with specific CSS)
+            window.generatePDF = (type, index) => {
+                const item = state[type][index];
+                const printWindow = window.open('', '_blank');
+                const html = `
+                    <html>
+                    <head>
+                        <title>Ficha Cadastral - ${item.nome || item.razao_social}</title>
+                        <style>
+                            body { font-family: sans-serif; padding: 40px; }
+                            h1 { color: #0057CC; border-bottom: 2px solid #0057CC; padding-bottom: 10px; }
+                            .section { margin-bottom: 20px; }
+                            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+                            .label { font-weight: bold; color: #666; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Minas Distribuidora - Ficha Cadastral</h1>
+                        <div class="section">
+                            <h2>Dados do Cliente</h2>
+                            <div class="grid">
+                                ${Object.entries(item).map(([key, val]) => `
+                                    <div><span class="label">${key.replace('_', ' ').toUpperCase()}:</span> ${val}</div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <script>window.print();<\/script>
+                    </body>
+                    </html>
+                `;
+                printWindow.document.write(html);
+                printWindow.document.close();
+            };
+        });
+
+        function resetForm(formId) {
+            document.getElementById(formId).reset();
+            const bar = document.getElementById(formId.replace('form-', '') + '-progress-bar');
+            const percent = document.getElementById(formId.replace('form-', '') + '-progress-percent');
+            if(bar) bar.style.width = '0%';
+            if(percent) percent.textContent = '0%';
+        }
+
+        // Wizard Logic
+        let wizardCurrentStep = 0;
+        let wizardData = {};
+        let wizardType = ''; // 'pf' or 'pj'
+        
+        const wizardSteps = {
+            initial: {
+                question: "Qual o tipo de cliente que deseja cadastrar?",
+                options: [
+                    { label: "Pessoa Física", value: "pf", icon: "user" },
+                    { label: "Pessoa Jurídica", value: "pj", icon: "building" }
+                ]
+            },
+            pf: [
+                { field: "nome", question: "Qual o nome completo do cliente?", type: "text" },
+                { field: "cpf", question: "Qual o CPF?", type: "text", mask: "mask-cpf" },
+                { field: "email", question: "Qual o e-mail de contato?", type: "email" },
+                { field: "telefone", question: "Qual o telefone principal?", type: "text", mask: "mask-phone" },
+                { field: "limite_solicitado", question: "Qual o limite de crédito solicitado?", type: "text", mask: "mask-money" }
+            ],
+            pj: [
+                { field: "razao_social", question: "Qual a Razão Social da empresa?", type: "text" },
+                { field: "cnpj", question: "Qual o CNPJ?", type: "text", mask: "mask-cnpj" },
+                { field: "faturamento", question: "Qual o faturamento mensal aproximado?", type: "text", mask: "mask-money" },
+                { field: "email", question: "Qual o e-mail corporativo?", type: "email" },
+                { field: "limite_solicitado", question: "Qual o limite de crédito solicitado?", type: "text", mask: "mask-money" }
+            ]
+        };
+
+        window.openWizard = () => {
+            wizardCurrentStep = 0;
+            wizardData = {};
+            wizardType = '';
+            document.getElementById('wizard-overlay').style.display = 'flex';
+            renderWizardStep();
+        };
+
+        window.closeWizard = () => {
+            document.getElementById('wizard-overlay').style.display = 'none';
+        };
+
+        const renderWizardStep = () => {
+            const questionEl = document.getElementById('wizard-question');
+            const optionsEl = document.getElementById('wizard-options');
+            const inputContainer = document.getElementById('wizard-input-container');
+            const inputEl = document.getElementById('wizard-input');
+            const progressEl = document.getElementById('wizard-progress-step');
+            const nextBtn = document.getElementById('wizard-next');
+            const prevBtn = document.getElementById('wizard-prev');
+
+            optionsEl.innerHTML = '';
+            inputContainer.style.display = 'none';
+            prevBtn.style.visibility = wizardCurrentStep > 0 ? 'visible' : 'hidden';
+
+            if (wizardCurrentStep === 0) {
+                const step = wizardSteps.initial;
+                questionEl.textContent = step.question;
+                progressEl.textContent = "INÍCIO";
+                step.options.forEach(opt => {
+                    const div = document.createElement('div');
+                    div.className = 'wizard-option';
+                    div.innerHTML = `<i class="fas fa-${opt.icon}"></i> ${opt.label}`;
+                    div.onclick = () => {
+                        wizardType = opt.value;
+                        wizardNext();
+                    };
+                    optionsEl.appendChild(div);
+                });
+                nextBtn.style.display = 'none';
+            } else {
+                const steps = wizardSteps[wizardType];
+                const stepIdx = wizardCurrentStep - 1;
+                
+                if (stepIdx >= steps.length) {
+                    finishWizard();
+                    return;
+                }
+
+                const step = steps[stepIdx];
+                questionEl.textContent = step.question;
+                progressEl.textContent = `PASSO ${wizardCurrentStep} DE ${steps.length}`;
+                inputContainer.style.display = 'block';
+                inputEl.type = step.type;
+                inputEl.value = wizardData[step.field] || '';
+                inputEl.className = `form-control ${step.mask || ''}`;
+                
+                // Re-apply masks if needed
+                if (step.mask) {
+                    setTimeout(() => {
+                        const event = new Event('input');
+                        inputEl.dispatchEvent(event);
+                    }, 10);
+                }
+
+                nextBtn.style.display = 'block';
+                nextBtn.textContent = stepIdx === steps.length - 1 ? 'Finalizar' : 'Próximo';
+                inputEl.focus();
+            }
+        };
+
+        window.wizardNext = () => {
+            if (wizardCurrentStep > 0) {
+                const steps = wizardSteps[wizardType];
+                const step = steps[wizardCurrentStep - 1];
+                const val = document.getElementById('wizard-input').value;
+                if (!val && wizardCurrentStep > 0) {
+                    alert('Por favor, preencha o campo.');
+                    return;
+                }
+                wizardData[step.field] = val;
+            }
+            wizardCurrentStep++;
+            renderWizardStep();
+        };
+
+        window.wizardPrev = () => {
+            wizardCurrentStep--;
+            renderWizardStep();
+        };
+
+        const finishWizard = () => {
+            const finalData = { ...wizardData };
+            finalData.status = 'Em análise';
+            finalData.data_cadastro = new Date().toISOString();
+            
+            // Add to state
+            const state = JSON.parse(localStorage.getItem('minas_pf')) ? {
+                pf: JSON.parse(localStorage.getItem('minas_pf')),
+                pj: JSON.parse(localStorage.getItem('minas_pj')),
+                history: JSON.parse(localStorage.getItem('minas_history'))
+            } : { pf: [], pj: [], history: [] };
+
+            state[wizardType].push(finalData);
+            state.history.unshift({
+                date: new Date().toLocaleString('pt-BR'),
+                action: 'Novo Cadastro (Assistente)',
+                entity: wizardType.toUpperCase(),
+                details: finalData.nome || finalData.razao_social
+            });
+
+            localStorage.setItem('minas_pf', JSON.stringify(state.pf));
+            localStorage.setItem('minas_pj', JSON.stringify(state.pj));
+            localStorage.setItem('minas_history', JSON.stringify(state.history));
+
+            closeWizard();
+            alert('Cadastro realizado com sucesso através do assistente!');
+            location.reload(); // Refresh to update everything
+        };
+    </script>
+</body>
+</html>
